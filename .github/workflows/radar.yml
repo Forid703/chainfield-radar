@@ -37,5 +37,15 @@ jobs:
           git add data/latest.json data/latest.md
           if ! git diff --cached --quiet; then
             git commit -m "Update daily opportunity radar"
-            git push
+            # Another run or manual commit may have updated main after checkout.
+            # Rebase before pushing; retry briefly for transient races.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "Could not push report after three attempts."
+            exit 1
           fi
