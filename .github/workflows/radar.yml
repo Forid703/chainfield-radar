@@ -1,0 +1,39 @@
+name: ChainField Radar
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 13 * * *" # 19:00 IST (UTC+5:30)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chainfield-radar
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run opportunity scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python src/radar.py
+      - name: Save latest report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json data/latest.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update daily opportunity radar"
+            git push
+          fi
