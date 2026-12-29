@@ -1,11 +1,11 @@
 {
-  "generated_utc": "2026-12-28T23:28:35.092191+00:00",
+  "generated_utc": "2026-12-29T20:55:13.831221+00:00",
   "freshness_policy_days": 30,
   "source_freshness": {
     "Immunefi bug bounty snapshot": {
       "records": 279,
       "latest_record_update": "2026-01-08T12:50:54.426000+00:00",
-      "age_days": 354,
+      "age_days": 355,
       "fresh_within_30_days": false
     }
   },
